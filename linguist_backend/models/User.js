@@ -5,6 +5,8 @@ const UserSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true },
   password: { type: String, required: true },
   isPremium: { type: Boolean, default: false },
+  avatar: { type: String, default: '' },   // URL hoặc base64 string
+  bio: { type: String, default: '' },       // Giới thiệu ngắn
   createdAt: { type: Date, default: Date.now }
 });
 

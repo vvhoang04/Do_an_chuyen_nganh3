@@ -14,8 +14,8 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 // ==========================================
 // KẾT NỐI DATABASE (MONGODB)
@@ -45,8 +45,16 @@ app.post('/api/auth/login', authController.login);
 
 // 2. Các Route bảo mật (BẮT BUỘC phải chèn authMiddleware vào giữa)
 // Chỉ những ai đã đăng nhập và gửi kèm token hợp lệ mới được đi qua chốt chặn này
+app.get('/api/auth/me', authMiddleware, authController.getProfile);
+app.put('/api/auth/update-profile', authMiddleware, authController.updateProfile);
+app.put('/api/auth/change-avatar', authMiddleware, authController.changeAvatar);
+app.put('/api/auth/change-password', authMiddleware, authController.changePassword);
+
 app.post('/api/history/save', authMiddleware, historyController.saveHistory);
 app.get('/api/history/all', authMiddleware, historyController.getHistory);
+app.delete('/api/history/clear', authMiddleware, historyController.clearHistory);
+app.delete('/api/history/delete/:id', authMiddleware, historyController.deleteHistoryItem);
+
 app.post('/api/phrasebook/toggle', authMiddleware, phrasebookController.addToPhrasebook);
 app.get('/api/phrasebook/all', authMiddleware, phrasebookController.getPhrasebook);
 app.delete('/api/phrasebook/delete/:id', authMiddleware, phrasebookController.deleteFromPhrasebook);

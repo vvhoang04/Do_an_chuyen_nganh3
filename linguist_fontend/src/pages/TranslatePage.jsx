@@ -13,6 +13,8 @@ const TranslatePage = () => {
   const [translatedText, setTranslatedText] = useState(""); // State lưu kết quả dịch
   const [loading, setLoading] = useState(false); // State quản lý trạng thái tải
   const [isStarred, setIsStarred] = useState(false); // State quản lý trạng thái nút gắn sao
+  const [langFrom, setLangFrom] = useState("English");
+  const [langTo, setLangTo] = useState("Vietnamese");
 
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
@@ -31,8 +33,8 @@ const TranslatePage = () => {
       const dataDich = {
         textIn: inputText,
         textOut: mockResult,
-        langFrom: 'en', 
-        langTo: 'vi'
+        langFrom: langFrom.substring(0, 2).toLowerCase(), 
+        langTo: langTo.substring(0, 2).toLowerCase()
       };
 
       await axiosClient.post('/history/save', dataDich);
@@ -45,20 +47,34 @@ const TranslatePage = () => {
     }
   };
 
+  const handleSwapLanguages = () => {
+    setLangFrom(langTo);
+    setLangTo(langFrom);
+    setInputText(translatedText);
+    setTranslatedText(inputText);
+  };
+
   // Hàm xử lý khi bấm nút Gắn Sao (Lưu / Xóa khỏi Kho từ vựng)
   const handleToggleStar = async () => {
     if (!inputText.trim() || !translatedText.trim()) return;
 
     try {
+      // Xác định đâu là tiếng Anh, đâu là tiếng Việt
+      const isEnToVi = langFrom === 'English';
+      const enText = isEnToVi ? inputText : translatedText;
+      const viText = isEnToVi ? translatedText : inputText;
+
       const dataWord = {
-        en: inputText,
-        vi: translatedText,
+        en: enText,
+        vi: viText,
         category: 'General' // Mặc định xếp vào phân loại chung
       };
 
       const response = await axiosClient.post('/phrasebook/toggle', dataWord);
       setIsStarred(response.data.isStarred); // Cập nhật icon sáng/tối dựa trên kết quả trả về
       
+      // Hiển thị thông báo (có thể dùng alert hoặc toast tuỳ ý)
+      // alert(response.data.message);
     } catch (error) {
       console.error("❌ Lỗi khi tương tác kho từ vựng:", error);
     }
@@ -89,14 +105,13 @@ const TranslatePage = () => {
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col min-h-[450px]">
           <div className="p-4 border-b border-gray-100 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <button className="text-sm font-medium text-gray-700 px-3 py-1 hover:bg-gray-50 rounded-md border border-transparent">English</button>
-              <span className="bg-blue-50 text-blue-600 text-[11px] font-bold px-2 py-1 rounded-md uppercase tracking-wider">Detect language</span>
+              <button className="text-sm font-medium text-gray-700 px-3 py-1 hover:bg-gray-50 rounded-md border border-transparent">{langFrom}</button>
             </div>
             <button onClick={handleClear} className="text-gray-400 hover:text-gray-600"><X size={18} /></button>
           </div>
           <textarea
             className="flex-1 p-6 text-xl resize-none focus:outline-none placeholder-gray-300"
-            placeholder="Enter text to translate..."
+            placeholder={langFrom === 'English' ? 'Enter text to translate...' : 'Nhập văn bản để dịch...'}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
           />
@@ -117,13 +132,13 @@ const TranslatePage = () => {
 
         {/* NÚT CHUYỂN ĐỔI NGÔN NGỮ GIỮA 2 Ô */}
         <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-          <button className="bg-white border border-gray-200 p-3 rounded-full shadow-lg hover:rotate-180 transition-all duration-500 text-gray-600"><ArrowLeftRight size={20} /></button>
+          <button onClick={handleSwapLanguages} className="bg-white border border-gray-200 p-3 rounded-full shadow-lg hover:rotate-180 transition-all duration-500 text-gray-600"><ArrowLeftRight size={20} /></button>
         </div>
 
         {/* Ô KẾT QUẢ (BÊN PHẢI) */}
         <div className="bg-blue-50/30 rounded-2xl border border-blue-100 shadow-sm flex flex-col min-h-[450px]">
           <div className="p-4 border-b border-blue-50 flex items-center">
-            <button className="text-sm font-medium text-gray-700 px-3 py-1 hover:bg-white/50 rounded-md">Vietnamese</button>
+            <button className="text-sm font-medium text-gray-700 px-3 py-1 hover:bg-white/50 rounded-md">{langTo}</button>
           </div>
           
           <div className={`flex-1 p-6 text-xl focus:outline-none ${translatedText ? 'text-gray-800 font-normal' : 'text-gray-400 italic'}`}>

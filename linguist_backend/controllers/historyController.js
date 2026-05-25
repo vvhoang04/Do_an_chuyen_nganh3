@@ -34,3 +34,30 @@ exports.getHistory = async (req, res) => {
     res.status(500).json({ message: 'Lỗi server khi lấy danh sách lịch sử!' });
   }
 };
+
+// 3. XÓA TOÀN BỘ LỊCH SỬ DỊCH THUẬT
+exports.clearHistory = async (req, res) => {
+  try {
+    // Xóa tất cả các bản ghi có userId trùng với người dùng hiện tại
+    await History.deleteMany({ userId: req.user.userId });
+    res.status(200).json({ message: 'Đã xóa toàn bộ lịch sử dịch thuật!' });
+  } catch (error) {
+    res.status(500).json({ message: 'Lỗi server khi xóa lịch sử!' });
+  }
+};
+
+// 4. XÓA MỘT BẢN GHI LỊCH SỬ CỤ THỂ
+exports.deleteHistoryItem = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deletedHistory = await History.findOneAndDelete({ _id: id, userId: req.user.userId });
+    
+    if (!deletedHistory) {
+      return res.status(404).json({ message: 'Không tìm thấy bản dịch hoặc bạn không có quyền xóa!' });
+    }
+    
+    res.status(200).json({ message: 'Đã xóa bản dịch thành công!' });
+  } catch (error) {
+    res.status(500).json({ message: 'Lỗi server khi xóa bản dịch!' });
+  }
+};
